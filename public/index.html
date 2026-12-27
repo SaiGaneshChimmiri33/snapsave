@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8fc">
+  <meta name="description" content="SnapSave helps you access publicly available media through permitted sources. Simple, privacy-conscious and easy to use.">
+  <title>SnapSave — Your media. Made simple.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="SnapSave home"><span class="brand-mark">S</span><span>snap<span class="brand-accent">save</span></span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
+    </nav>
+    <a class="nav-cta" href="#downloader">Get started <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="live-dot"></span> SIMPLE · PRIVATE · RESPONSIBLE</div>
+      <h1>Your media.<br><span class="gradient-text">Made simple.</span></h1>
+      <p class="hero-copy">A simpler way to access publicly available media from supported platforms — whenever downloading is permitted.</p>
+      <div class="download-panel" id="downloader">
+        <label class="sr-only" for="media-url">Paste a media link</label>
+        <span class="link-icon" aria-hidden="true">↗</span>
+        <input id="media-url" type="url" placeholder="Paste a public media link here…" autocomplete="url">
+        <button id="check-link" type="button">Check link <span>→</span></button>
+        <p class="form-message" id="form-message" role="status" aria-live="polite">No sign-in required. Never share your social media password.</p>
+      </div>
+      <div class="platforms"><span>DESIGNED FOR THE OPEN WEB</span><div class="platform-list"><b>Instagram</b><b>TikTok</b><b>Facebook</b><b>YouTube</b><b>Pinterest</b><b>More</b></div></div>
+      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+    </section>
+
+    <section class="trust-strip"><div><strong>01</strong><span>Paste a public link</span></div><div><strong>02</strong><span>Check supported sources</span></div><div><strong>03</strong><span>Access permitted media</span></div></section>
+
+    <section class="section" id="features">
+      <div class="section-heading"><span class="eyebrow">WHY SNAPSave</span><h2>Everything simple.<br><span class="muted">Nothing unnecessary.</span></h2><p>A focused experience built around clarity, privacy and ease of use.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card"><div class="feature-icon purple">▣</div><h3>Video & photo links</h3><p>Start with publicly accessible media links from sources we support.</p></article>
+        <article class="feature-card"><div class="feature-icon blue">◫</div><h3>Clear previews</h3><p>See what a supported link contains before choosing what to do next.</p></article>
+        <article class="feature-card"><div class="feature-icon peach">↗</div><h3>Simple workflow</h3><p>No cluttered process. Just a link-first experience that is easy to understand.</p></article>
+        <article class="feature-card"><div class="feature-icon green">⌑</div><h3>Privacy-conscious</h3><p>We never need your social media password. We aim to minimize data collection.</p></article>
+        <article class="feature-card"><div class="feature-icon yellow">▤</div><h3>Mobile friendly</h3><p>A responsive interface designed to work comfortably on phones and desktops.</p></article>
+        <article class="feature-card"><div class="feature-icon pink">♡</div><h3>Respect for creators</h3><p>Use only content you own or have permission to download and reuse.</p></article>
+      </div>
+    </section>
+
+    <section class="how-section" id="how"><div class="section-heading centered"><span class="eyebrow">A FEW SIMPLE STEPS</span><h2>How SnapSave works</h2><p>We keep the experience straightforward from the start.</p></div><div class="steps"><article><span>01</span><h3>Copy a link</h3><p>Copy the URL of publicly available content you are authorized to access.</p></article><article><span>02</span><h3>Paste it here</h3><p>Enter the link above. SnapSave checks whether the source is supported.</p></article><article><span>03</span><h3>Choose what’s next</h3><p>When a permitted source is supported, follow the available preview or access options.</p></article></div></section>
+
+    <section class="faq-section" id="faq"><div class="section-heading"><span class="eyebrow">GOOD TO KNOW</span><h2>Frequently asked questions</h2></div><div class="faq-list">
+      <details><summary>Is SnapSave free?</summary><p>The initial website experience is intended to be free. Any future paid features will be clearly identified.</p></details>
+      <details><summary>Do I need to log in with my social account?</summary><p>No. SnapSave will never ask you for your social media password.</p></details>
+      <details><summary>Can I download private content?</summary><p>No. SnapSave is not designed to bypass private-account restrictions, DRM or other access controls.</p></details>
+      <details><summary>Can I download anything from every platform?</summary><p>No. Availability depends on each platform’s terms, technical restrictions, official APIs and permission to access the media.</p></details>
+      <details><summary>Can I reuse downloaded content?</summary><p>Only when you own the content or have the necessary permission or legal rights. Respect creators’ copyrights and platform rules.</p></details>
+    </div></section>
+  </main>
+
+  <footer class="footer"><a class="brand" href="#"><span class="brand-mark">S</span><span>snap<span class="brand-accent">save</span></span></a><p>Your media. Made simple.</p><div class="footer-links"><a href="mailto:hello@snapsave.example">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></div><small>© <span id="year"></span> SnapSave. Independent project; not affiliated with the platforms mentioned.</small></footer>
+  <script src="/app.js"></script>
+</body>
+</html>
