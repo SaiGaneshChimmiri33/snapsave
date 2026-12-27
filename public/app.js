@@ -1,88 +1,221 @@
-const input=document.querySelector("#media-url");
-const button=document.querySelector("#check-link");
-const message=document.querySelector("#form-message");
-const resultPanel=document.querySelector("#result-panel");
-const resultTitle=document.querySelector("#result-title");
-const resultDescription=document.querySelector("#result-description");
-const resultAction=document.querySelector("#result-action");
-const resultNote=document.querySelector("#result-note");
-const mediaPreview=document.querySelector("#media-preview");
-const downloadVideo=document.querySelector("#download-video");
-let activeObjectUrl=null;
-const platforms=[
- {name:"Instagram",domains:["instagram.com","www.instagram.com"]},
- {name:"Facebook",domains:["facebook.com","www.facebook.com","fb.watch"]},
- {name:"YouTube",domains:["youtube.com","www.youtube.com","youtu.be","m.youtube.com"]},
- {name:"TikTok",domains:["tiktok.com","www.tiktok.com","vm.tiktok.com","vt.tiktok.com"]},
- {name:"Pinterest",domains:["pinterest.com","www.pinterest.com","pin.it"]},
- {name:"X",domains:["x.com","www.x.com","twitter.com","www.twitter.com"]}
+const input = document.querySelector("#media-url");
+const button = document.querySelector("#check-link");
+const message = document.querySelector("#form-message");
+const resultPanel = document.querySelector("#result-panel");
+const resultTitle = document.querySelector("#result-title");
+const resultDescription = document.querySelector("#result-description");
+const resultAction = document.querySelector("#result-action");
+const resultNote = document.querySelector("#result-note");
+const videoPreview = document.querySelector("#media-preview");
+const imagePreview = document.querySelector("#image-preview");
+const downloadButton = document.querySelector("#download-video");
+
+const MAX_FILE_BYTES = 120 * 1024 * 1024;
+let activeObjectUrl = null;
+
+const platforms = [
+  { name: "Instagram", domains: ["instagram.com"] },
+  { name: "Facebook", domains: ["facebook.com", "fb.watch"] },
+  { name: "YouTube", domains: ["youtube.com", "youtu.be"] },
+  { name: "TikTok", domains: ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"] },
+  { name: "Pinterest", domains: ["pinterest.com", "pin.it"] },
+  { name: "X", domains: ["x.com", "twitter.com"] }
 ];
-document.querySelector("#year").textContent=new Date().getFullYear();
-function detectPlatform(url){
- const host=url.hostname.toLowerCase();
- return platforms.find(p=>p.domains.some(d=>host===d||host.endsWith("."+d)))||null;
-}
-function showResult(title,description,note,sourceUrl,actionLabel="Open original source ↗"){
- mediaPreview.hidden=true;mediaPreview.removeAttribute("src");downloadVideo.hidden=true;downloadVideo.removeAttribute("href");
- if(activeObjectUrl){URL.revokeObjectURL(activeObjectUrl);activeObjectUrl=null;}
- resultTitle.textContent=title;
- resultDescription.textContent=description;
- resultNote.textContent=note;
- resultAction.hidden=!sourceUrl;
- if(sourceUrl){
-  resultAction.href=sourceUrl;
-  resultAction.textContent=actionLabel;
- }
- resultPanel.hidden=false;
-}
-async function downloadDirect(url){
- button.disabled=true;button.textContent="Checking…";
- try{
-  const response=await fetch(url.href,{mode:"cors",credentials:"omit"});
-  if(!response.ok)throw new Error("The source returned HTTP "+response.status+".");
-  const type=(response.headers.get("content-type")||"").toLowerCase();
-  if(!(type.startsWith("video/")||type==="application/octet-stream"))throw new Error("The link did not return a video file.");
-  const max=120*1024*1024;
-  const length=Number(response.headers.get("content-length")||0);
-  if(length>max)throw new Error("This file exceeds the 120 MB browser limit.");
-  const blob=await response.blob();
-  if(blob.size>max)throw new Error("This file exceeds the 120 MB browser limit.");
-  if(!blob.type.toLowerCase().startsWith("video/"))throw new Error("The downloaded file could not be verified as a video.");
-  const rawName=url.pathname.split("/").pop()||"snapsave-video.mp4";
-  let filename;try{filename=decodeURIComponent(rawName);}catch{filename=rawName;}
-  filename=filename.replace(/[\\\\/:*?"<>|]/g,"_");
-  showResult("Video ready to preview","SnapSave received a direct video file","Preview it below, then select Download Video. Only save media you own or have permission to download.",url.href,"Open media source ↗");
-  activeObjectUrl=URL.createObjectURL(blob);
-  mediaPreview.src=activeObjectUrl;mediaPreview.hidden=false;
-  downloadVideo.href=activeObjectUrl;downloadVideo.download=filename;downloadVideo.hidden=false;
- }catch(error){
-  showResult("Direct download unavailable","The source did not allow browser access",error.message+" If you have permission, ask the creator for a downloadable file or a direct media-file link. You can also open the original source.",url.href,"Open source ↗");
- }finally{button.disabled=false;button.innerHTML='Download <span>↓</span>';}
+
+document.querySelector("#year").textContent = new Date().getFullYear();
+
+function detectPlatform(url) {
+  const host = url.hostname.toLowerCase();
+  return platforms.find(platform =>
+    platform.domains.some(domain => host === domain || host.endsWith("." + domain))
+  ) || null;
 }
 
-button.addEventListener("click",async()=>{
- const raw=input.value.trim();
- resultPanel.hidden=true;
- if(!raw){message.textContent="Paste a media link to get started.";input.focus();return;}
- let url;
- try{url=new URL(raw);}catch{message.textContent="Please enter a valid full URL.";return;}
- if(!["http:","https:"].includes(url.protocol)){message.textContent="Only http:// and https:// links are supported.";return;}
- const platform=detectPlatform(url);
- const direct=/\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url.href);
- message.textContent=platform?platform.name+" link detected.":direct?"Direct video file detected.":"Website link detected.";
- if(direct){await downloadDirect(url);return;}
- if(platform?.name==="Instagram"){
-  showResult(
-   "Instagram video detected",
-   "This public Reel is not directly downloadable through SnapSave",
-   "Instagram does not provide a general authorized download API for other people's public Reels. SnapSave will not scrape Instagram or bypass its restrictions. Ask the creator to share an authorized downloadable video file, or use an in-app download option if Instagram makes one available. If the creator gives you a direct .mp4/.webm link, paste that file link into SnapSave to try downloading it.",
-   url.href,
-   "Open original Instagram post ↗"
-  );
- }else if(platform){
-  showResult(platform.name+" link detected","Source integration not available yet","This platform needs an official or otherwise authorized media source before SnapSave can offer a download. We won't bypass access controls or platform restrictions.",url.href);
- }else{
-  showResult("Link detected","This is not a supported media source","For now, SnapSave can attempt direct video-file links. Other sources need an authorized integration.",url.href);
- }
+function clearPreview() {
+  videoPreview.pause();
+  videoPreview.hidden = true;
+  videoPreview.removeAttribute("src");
+  imagePreview.hidden = true;
+  imagePreview.removeAttribute("src");
+  downloadButton.hidden = true;
+  downloadButton.removeAttribute("href");
+  downloadButton.removeAttribute("download");
+  if (activeObjectUrl) {
+    URL.revokeObjectURL(activeObjectUrl);
+    activeObjectUrl = null;
+  }
+}
+
+function showResult(title, description, note, sourceUrl, actionLabel = "Open original source ↗") {
+  clearPreview();
+  resultTitle.textContent = title;
+  resultDescription.textContent = description;
+  resultNote.textContent = note;
+  resultAction.hidden = !sourceUrl;
+  if (sourceUrl) {
+    resultAction.href = sourceUrl;
+    resultAction.textContent = actionLabel;
+  }
+  resultPanel.hidden = false;
+}
+
+function safeFilename(value) {
+  return (value || "snapsave-download")
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_")
+    .replace(/\s+/g, " ")
+    .slice(0, 120);
+}
+
+function extensionFor(type) {
+  const map = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+    "image/avif": ".avif",
+    "video/mp4": ".mp4",
+    "video/webm": ".webm",
+    "video/quicktime": ".mov",
+    "video/ogg": ".ogv"
+  };
+  return map[type] || "";
+}
+
+function filenameFromResponse(response, url, type) {
+  const disposition = response.headers.get("content-disposition") || "";
+  const encoded = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  const plain = disposition.match(/filename="?([^";]+)"?/i);
+  let name = encoded?.[1] ? decodeURIComponent(encoded[1]) : plain?.[1];
+  if (!name) {
+    const last = url.pathname.split("/").filter(Boolean).pop() || "snapsave-download";
+    try { name = decodeURIComponent(last); } catch { name = last; }
+  }
+  name = safeFilename(name);
+  if (!/\.[a-z0-9]{2,5}$/i.test(name)) name += extensionFor(type);
+  return name;
+}
+
+async function downloadDirectMedia(url) {
+  button.disabled = true;
+  button.textContent = "Checking…";
+  message.textContent = "Checking whether the media file can be accessed…";
+
+  try {
+    const response = await fetch(url.href, { mode: "cors", credentials: "omit", redirect: "follow" });
+    if (!response.ok) throw new Error("The media host returned HTTP " + response.status + ".");
+    const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    const isVideo = type.startsWith("video/");
+    const isImage = type.startsWith("image/");
+    if (!isVideo && !isImage) {
+      throw new Error("The link did not return a supported image or video file.");
+    }
+
+    const declaredSize = Number(response.headers.get("content-length") || 0);
+    if (declaredSize > MAX_FILE_BYTES) {
+      throw new Error("This file is larger than the 120 MB browser limit.");
+    }
+
+    const blob = await response.blob();
+    if (!blob.size || blob.size > MAX_FILE_BYTES) {
+      throw new Error(blob.size ? "This file is larger than the 120 MB browser limit." : "The media file is empty.");
+    }
+
+    const blobType = (blob.type || type).split(";")[0].toLowerCase();
+    if (!(blobType.startsWith("image/") || blobType.startsWith("video/"))) {
+      throw new Error("The downloaded file could not be verified as image or video media.");
+    }
+
+    const filename = filenameFromResponse(response, url, blobType);
+    showResult(
+      isVideo ? "Video ready" : "Image ready",
+      "SnapSave accessed a direct media file.",
+      "Preview the file below and use Download File to save it. Only download content you own or are authorized to use.",
+      url.href,
+      "Open media source ↗"
+    );
+
+    activeObjectUrl = URL.createObjectURL(blob);
+    if (isVideo) {
+      videoPreview.src = activeObjectUrl;
+      videoPreview.hidden = false;
+    } else {
+      imagePreview.src = activeObjectUrl;
+      imagePreview.hidden = false;
+    }
+    downloadButton.href = activeObjectUrl;
+    downloadButton.download = filename;
+    downloadButton.textContent = "Download File ↓";
+    downloadButton.hidden = false;
+    message.textContent = "Media file is ready.";
+  } catch (error) {
+    showResult(
+      "Direct download unavailable",
+      "The media host did not allow SnapSave to retrieve this file.",
+      error.message + " This can happen when the host blocks browser requests (CORS), requires a sign-in, or does not expose a direct media file. Try a direct file URL from a source you control or have permission to use.",
+      url.href,
+      "Open source ↗"
+    );
+    message.textContent = "Could not retrieve this media file.";
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Download <span>↓</span>';
+  }
+}
+
+button.addEventListener("click", async () => {
+  const raw = input.value.trim();
+  resultPanel.hidden = true;
+
+  if (!raw) {
+    message.textContent = "Paste a media link to get started.";
+    input.focus();
+    return;
+  }
+
+  let url;
+  try { url = new URL(raw); } catch {
+    message.textContent = "Please enter a valid full URL.";
+    return;
+  }
+
+  if (url.protocol !== "https:" || url.username || url.password) {
+    message.textContent = "Please use a secure HTTPS link without embedded login details.";
+    return;
+  }
+
+  const platform = detectPlatform(url);
+  message.textContent = platform ? platform.name + " link detected." : "Checking media link…";
+
+  if (platform?.name === "Instagram") {
+    showResult(
+      "Instagram link detected",
+      "A post or Reel URL is not a direct media-file URL.",
+      "Instagram does not offer a general official API for downloading arbitrary third-party public posts. SnapSave will not scrape accounts, use session cookies, or bypass platform restrictions. For content you own, use Instagram's available export/download options or provide an authorized direct media-file URL.",
+      url.href,
+      "Open original Instagram post ↗"
+    );
+    message.textContent = "Instagram post link checked.";
+    return;
+  }
+
+  if (platform) {
+    showResult(
+      platform.name + " link detected",
+      "This platform's authorized integration is not connected yet.",
+      "A platform post URL cannot be treated as a direct media file. SnapSave will only enable downloads through an authorized source or a direct media URL that permits browser access.",
+      url.href
+    );
+    message.textContent = platform.name + " integration is not available yet.";
+    return;
+  }
+
+  await downloadDirectMedia(url);
 });
-input.addEventListener("keydown",e=>{if(e.key==="Enter")button.click();});
+
+input.addEventListener("keydown", event => {
+  if (event.key === "Enter") button.click();
+});
+
+window.addEventListener("pagehide", () => {
+  if (activeObjectUrl) URL.revokeObjectURL(activeObjectUrl);
+});
