@@ -24,37 +24,17 @@
     <section class="hero">
       <div class="eyebrow"><span class="live-dot"></span> SIMPLE · PRIVATE · RESPONSIBLE</div>
       <h1>Your media.<br><span class="gradient-text">Made simple.</span></h1>
-      <p class="hero-copy">A simpler way to access publicly available media from supported platforms — whenever downloading is permitted.</p>
+      <p class="hero-copy">Paste a media link. SnapSave identifies the source and shows available options when downloading is permitted.</p>
       <div class="download-panel" id="downloader">
-        <div class="platform-tabs" role="tablist" aria-label="Choose a social media platform">
-          <button class="platform-tab active" type="button" role="tab" aria-selected="true" data-platform="instagram">◎ <span>Instagram</span></button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="facebook">f <span>Facebook</span></button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="youtube">▶ <span>YouTube</span></button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="tiktok">♪ <span>TikTok</span></button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="pinterest">P <span>Pinterest</span></button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="x">𝕏 <span>X</span></button>
-          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="direct">⇩ <span>Direct video URL</span></button>
-        </div>
         <label class="sr-only" for="media-url">Paste a media link</label>
         <span class="link-icon" aria-hidden="true">↗</span>
-        <input id="media-url" type="url" placeholder="Paste a public media link here…" autocomplete="url">
-        <button id="check-link" type="button">Check link <span>→</span></button>
+        <input id="media-url" type="url" placeholder="Paste Instagram, Facebook, YouTube or other media link…" autocomplete="url">
+        <button id="check-link" type="button">Download <span>↓</span></button>
         <p class="form-message" id="form-message" role="status" aria-live="polite">No sign-in required. Never share your social media password.</p>
-        <div class="authorized-tools" id="authorized-tools" hidden>
-          <p class="authorized-title">Use Instagram content responsibly</p>
-          <p class="authorized-copy">SnapSave can't fetch arbitrary Instagram posts automatically. Open the original post, or select a file you own or have permission to use.</p>
-          <a class="open-original" id="open-original" href="#" target="_blank" rel="noopener noreferrer">Open original Instagram post ↗</a>
-          <label class="upload-label" for="owned-media">Choose your own photo or video</label>
-          <input class="file-input" id="owned-media" type="file" accept="image/*,video/*">
-          <p class="upload-status" id="upload-status" role="status" aria-live="polite">Files are processed in your browser and are not uploaded to SnapSave.</p>
-          <a class="save-owned" id="save-owned" hidden>Save selected file</a>
-        </div>
-        <div class="direct-tools" id="direct-tools" hidden>
-          <p class="authorized-title">Direct video link</p>
-          <p class="authorized-copy">Paste a direct link to a video file you own or are permitted to download. SnapSave will try to save it in your browser if the source allows it.</p>
-          <button class="direct-download" id="direct-download" type="button">Download video <span>↓</span></button>
-          <a class="direct-open" id="direct-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original video ↗</a>
-          <p class="upload-status" id="direct-status" role="status" aria-live="polite">No video link checked yet.</p>
+        <div class="result-panel" id="result-panel" hidden>
+          <div class="result-heading"><span class="result-icon">↗</span><div><strong id="result-title">Link checked</strong><p id="result-description">We'll show available options here.</p></div></div>
+          <a class="result-action" id="result-action" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original source ↗</a>
+          <p class="result-note" id="result-note" role="status" aria-live="polite"></p>
         </div>
       </div>
       <div class="platforms"><span>DESIGNED FOR THE OPEN WEB</span><div class="platform-list"><b>Instagram</b><b>TikTok</b><b>Facebook</b><b>YouTube</b><b>Pinterest</b><b>More</b></div></div>
