@@ -33,7 +33,7 @@ SnapSave is a modern, responsive web application designed to help users access a
 - Frontend: React + TypeScript
 - Styling: Tailwind CSS
 - Hosting: Cloudflare Pages
-- Backend: Cloudflare Workers
+- Backend: Cloudflare Pages Functions
 - Version Control: GitHub
 
 ## 🚀 Project Status

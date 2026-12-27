@@ -247,7 +247,7 @@ async function lookupOwnedInstagramPost(url) {
           ? "This post is not among the media published by the Instagram account connected to SnapSave."
           : "SnapSave could not retrieve this post through the official Instagram API.",
       configured || notInConnectedAccount
-        ? publicLinkMessage + (configured ? " The optional connected-account feature can be enabled by adding IG_USER_ID and IG_ACCESS_TOKEN as Cloudflare Worker settings; store the token as an encrypted Secret." : "")
+        ? publicLinkMessage + (configured ? " The optional connected-account feature can be enabled in your Cloudflare Pages project settings by adding IG_USER_ID as a variable and IG_ACCESS_TOKEN as an encrypted Secret." : "")
         : error.message + " " + publicLinkMessage,
       url.href,
       "Open public Instagram post ↗"

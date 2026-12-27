@@ -1,6 +1,6 @@
-// Worker route module: authorized media lookup for the connected Instagram account.
-// Required Worker secrets: IG_ACCESS_TOKEN, IG_USER_ID.
-// Optional Worker variable: IG_GRAPH_API_VERSION (defaults to v27.0).
+// Cloudflare Pages Function: authorized media lookup for the connected Instagram account.
+// Required Pages environment values: IG_ACCESS_TOKEN (Secret), IG_USER_ID (Variable).
+// Optional Pages variable: IG_GRAPH_API_VERSION (defaults to v27.0).
 const JSON_HEADERS = {
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
