@@ -48,10 +48,11 @@ async function downloadDirect(url){
   const blob=await response.blob();
   if(blob.size>max)throw new Error("This file exceeds the 120 MB browser limit.");
   if(!blob.type.toLowerCase().startsWith("video/"))throw new Error("The downloaded file could not be verified as a video.");
-  if(activeObjectUrl)URL.revokeObjectURL(activeObjectUrl);
-  activeObjectUrl=URL.createObjectURL(blob);
-  const filename=decodeURIComponent(url.pathname.split("/").pop()||"snapsave-video.mp4").replace(/[\\\\/:*?"<>|]/g,"_");
+  const rawName=url.pathname.split("/").pop()||"snapsave-video.mp4";
+  let filename;try{filename=decodeURIComponent(rawName);}catch{filename=rawName;}
+  filename=filename.replace(/[\\\\/:*?"<>|]/g,"_");
   showResult("Video ready to preview","SnapSave received a direct video file","Preview it below, then select Download Video. Only save media you own or have permission to download.",url.href,"Open media source ↗");
+  activeObjectUrl=URL.createObjectURL(blob);
   mediaPreview.src=activeObjectUrl;mediaPreview.hidden=false;
   downloadVideo.href=activeObjectUrl;downloadVideo.download=filename;downloadVideo.hidden=false;
  }catch(error){
