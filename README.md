@@ -73,3 +73,10 @@ This project is currently proprietary. All rights reserved unless otherwise stat
 ---
 
 **SnapSave — Your media. Your downloads. Made simple.**
+
+
+## Official Instagram account integration
+
+An optional Cloudflare Pages Function can look up posts/Reels published by the connected Instagram professional account using Meta's official Instagram Login API. It does not support arbitrary third-party public URLs or private content.
+
+Setup: see [Instagram API setup](docs/INSTAGRAM_API_SETUP.md). Store `IG_ACCESS_TOKEN` as a Cloudflare encrypted Secret, and configure `IG_USER_ID` and optionally `IG_GRAPH_API_VERSION`. Never put tokens in frontend code or commit them to Git.
