@@ -39,3 +39,11 @@
  .download-panel .platform-tab{min-width:104px;padding:9px 10px}
  .download-panel{padding:8px}
 }
+
+/* Direct media URL downloader */
+.direct-tools{grid-column:1/-1;text-align:left;padding:18px 12px 10px;border-top:1px solid var(--line);margin-top:4px}
+.direct-tools[hidden]{display:none}
+.direct-download{display:inline-flex;align-items:center;gap:12px;margin:2px 10px 8px 0}
+.direct-open{display:inline-block;color:var(--purple);font-size:13px;font-weight:700;margin:8px 0}
+.direct-open[hidden]{display:none}
+@media(max-width:700px){.direct-tools{padding:16px 4px 8px}.direct-download{width:100%;justify-content:center}}
