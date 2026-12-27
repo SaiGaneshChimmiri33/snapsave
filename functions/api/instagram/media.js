@@ -14,7 +14,7 @@ function reply(data, status = 200) {
 function normalizePath(value) {
   try {
     const url = new URL(value);
-    return url.pathname.replace(/\\/+$/, "") || "/";
+    return url.pathname.replace(/\/+$/, "") || "/";
   } catch {
     return "";
   }
