@@ -26,6 +26,14 @@
       <h1>Your media.<br><span class="gradient-text">Made simple.</span></h1>
       <p class="hero-copy">A simpler way to access publicly available media from supported platforms — whenever downloading is permitted.</p>
       <div class="download-panel" id="downloader">
+        <div class="platform-tabs" role="tablist" aria-label="Choose a social media platform">
+          <button class="platform-tab active" type="button" role="tab" aria-selected="true" data-platform="instagram">◎ <span>Instagram</span></button>
+          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="facebook">f <span>Facebook</span></button>
+          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="youtube">▶ <span>YouTube</span></button>
+          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="tiktok">♪ <span>TikTok</span></button>
+          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="pinterest">P <span>Pinterest</span></button>
+          <button class="platform-tab" type="button" role="tab" aria-selected="false" data-platform="x">𝕏 <span>X</span></button>
+        </div>
         <label class="sr-only" for="media-url">Paste a media link</label>
         <span class="link-icon" aria-hidden="true">↗</span>
         <input id="media-url" type="url" placeholder="Paste a public media link here…" autocomplete="url">
