@@ -68,7 +68,7 @@ button.addEventListener("click",async()=>{
  try{url=new URL(raw);}catch{message.textContent="Please enter a valid full URL.";return;}
  if(!["http:","https:"].includes(url.protocol)){message.textContent="Only http:// and https:// links are supported.";return;}
  const platform=detectPlatform(url);
- const direct=/\\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url.href);
+ const direct=/\.(mp4|webm|mov|m4v|ogv)(?:$|[?#])/i.test(url.href);
  message.textContent=platform?platform.name+" link detected.":direct?"Direct video file detected.":"Website link detected.";
  if(direct){await downloadDirect(url);return;}
  if(platform?.name==="Instagram"){
