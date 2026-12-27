@@ -14,18 +14,20 @@ const platforms=[
  {name:"Pinterest",domains:["pinterest.com","www.pinterest.com","pin.it"]},
  {name:"X",domains:["x.com","www.x.com","twitter.com","www.twitter.com"]}
 ];
-let directMediaUrl="";
 document.querySelector("#year").textContent=new Date().getFullYear();
 function detectPlatform(url){
  const host=url.hostname.toLowerCase();
  return platforms.find(p=>p.domains.some(d=>host===d||host.endsWith("."+d)))||null;
 }
-function showResult(title,description,note,sourceUrl){
+function showResult(title,description,note,sourceUrl,actionLabel="Open original source ↗"){
  resultTitle.textContent=title;
  resultDescription.textContent=description;
  resultNote.textContent=note;
  resultAction.hidden=!sourceUrl;
- if(sourceUrl)resultAction.href=sourceUrl;
+ if(sourceUrl){
+  resultAction.href=sourceUrl;
+  resultAction.textContent=actionLabel;
+ }
  resultPanel.hidden=false;
 }
 async function downloadDirect(url){
@@ -45,9 +47,9 @@ async function downloadDirect(url){
   a.download=new URL(url.href).pathname.split("/").pop()||"snapsave-video";
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(objectUrl),60000);
-  showResult("Your download is starting","Direct video file detected","Check your browser's downloads. Only download media you own or are permitted to save.",url.href);
+  showResult("Your download is starting","Direct video file detected","Check your browser's downloads. Only download media you own or have permission to save.",url.href,"Open media source ↗");
  }catch(error){
-  showResult("Direct download unavailable","The source did not allow browser access",error.message+" You can open the original source and use its permitted download option.",url.href);
+  showResult("Direct download unavailable","The source did not allow browser access",error.message+" If you have permission, ask the creator for a downloadable file or a direct media-file link. You can also open the original source.",url.href,"Open source ↗");
  }finally{button.disabled=false;button.innerHTML='Download <span>↓</span>';}
 }
 button.addEventListener("click",async()=>{
@@ -60,7 +62,13 @@ button.addEventListener("click",async()=>{
  message.textContent=platform?platform.name+" link detected.":direct?"Direct video file detected.":"Website link detected.";
  if(direct){await downloadDirect(url);return;}
  if(platform?.name==="Instagram"){
-  showResult("Instagram link detected","Public Instagram post or Reel","Instagram does not provide an authorized public API for downloading arbitrary posts. SnapSave cannot scrape or bypass Instagram restrictions. Open the original post, and download only where Instagram provides an option or you have an authorized copy.",url.href);
+  showResult(
+   "Instagram video detected",
+   "This public Reel is not directly downloadable through SnapSave",
+   "Instagram does not provide a general authorized download API for other people's public Reels. SnapSave will not scrape Instagram or bypass its restrictions. Ask the creator to share an authorized downloadable video file, or use an in-app download option if Instagram makes one available. If the creator gives you a direct .mp4/.webm link, paste that file link into SnapSave to try downloading it.",
+   url.href,
+   "Open original Instagram post ↗"
+  );
  }else if(platform){
   showResult(platform.name+" link detected","Source integration not available yet","This platform needs an official or otherwise authorized media source before SnapSave can offer a download. We won't bypass access controls or platform restrictions.",url.href);
  }else{
