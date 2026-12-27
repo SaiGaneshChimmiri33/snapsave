@@ -3,3 +3,39 @@
 @media(max-width:700px){.platform-tabs{margin:0 -1px 2px;gap:6px}.platform-tab{padding:9px 10px;font-size:11px}.download-panel{grid-template-columns:22px 1fr;padding:8px}.download-panel input{font-size:12px}}
 
 .authorized-tools{grid-column:1/-1;text-align:left;padding:16px 12px 10px;border-top:1px solid var(--line);margin-top:4px}.authorized-title{font:700 14px Manrope;margin:0 0 7px;color:var(--ink)}.authorized-copy,.upload-status{font-size:12px;line-height:1.6;color:var(--muted);margin:0 0 12px}.open-original{display:inline-block;color:var(--purple);font-size:13px;font-weight:700;margin:0 0 18px}.upload-label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}.file-input{display:block;width:100%;font-size:12px;padding:10px;border:1px dashed #cfc8ef;border-radius:10px;background:#faf9ff}.upload-status{margin:9px 0}.save-owned{display:inline-block;background:#201d35;color:white;padding:11px 15px;border-radius:10px;font-size:12px;font-weight:700;margin:2px 0 4px}.save-owned[hidden],.authorized-tools[hidden]{display:none}
+
+
+/* Responsive platform selector and downloader panel */
+.download-panel{width:min(100%,820px);padding:16px;gap:12px}
+.platform-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;overflow:visible;padding:0 0 14px;margin:0 0 2px}
+.download-panel .platform-tab{min-width:0;justify-content:center;padding:12px 8px;font-size:13px;border-radius:12px;gap:6px}
+.platform-tab span{overflow:hidden;text-overflow:ellipsis}
+.download-panel input{font-size:15px;padding:15px 6px}
+.download-panel>button{min-width:150px;padding:16px 22px}
+.authorized-tools{padding:20px 12px 12px}
+.file-input{max-width:100%;font:13px "DM Sans",sans-serif}
+@media(min-width:1000px){
+ .hero{padding-top:112px;padding-bottom:84px}
+ .download-panel{margin-top:42px}
+ .platform-tabs{gap:10px}
+ .download-panel .platform-tab{padding:13px 10px;font-size:13px}
+}
+@media(min-width:701px) and (max-width:999px){
+ .platform-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .download-panel{max-width:760px}
+}
+@media(max-width:700px){
+ .download-panel{width:100%;max-width:100%;grid-template-columns:22px minmax(0,1fr);padding:10px;gap:8px}
+ .platform-tabs{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:0 0 10px;margin:0 0 2px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+ .download-panel .platform-tab{flex:0 0 auto;min-width:112px;justify-content:center;padding:10px 12px;font-size:12px;scroll-snap-align:start}
+ .download-panel input{min-width:0;width:100%;font-size:13px;padding:13px 3px}
+ .download-panel>button{grid-column:1/-1;width:100%;min-height:50px}
+ .form-message{font-size:11px;line-height:1.5;padding:4px 2px 8px}
+ .authorized-tools{padding:16px 4px 8px}
+ .authorized-copy{font-size:13px}
+ .file-input{font-size:12px;padding:10px 6px}
+}
+@media(max-width:380px){
+ .download-panel .platform-tab{min-width:104px;padding:9px 10px}
+ .download-panel{padding:8px}
+}
