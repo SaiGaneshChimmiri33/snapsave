@@ -9,6 +9,7 @@ const resultNote = document.querySelector("#result-note");
 const videoPreview = document.querySelector("#media-preview");
 const imagePreview = document.querySelector("#image-preview");
 const downloadButton = document.querySelector("#download-video");
+const mediaGallery = document.querySelector("#media-gallery");
 
 const MAX_FILE_BYTES = 120 * 1024 * 1024;
 let activeObjectUrl = null;
@@ -32,6 +33,8 @@ function detectPlatform(url) {
 }
 
 function clearPreview() {
+  mediaGallery.replaceChildren();
+  mediaGallery.hidden = true;
   videoPreview.pause();
   videoPreview.hidden = true;
   videoPreview.removeAttribute("src");
@@ -162,6 +165,94 @@ async function downloadDirectMedia(url) {
   }
 }
 
+
+async function lookupOwnedInstagramPost(url) {
+  button.disabled = true;
+  button.textContent = "Checking…";
+  message.textContent = "Checking the connected Instagram account…";
+  try {
+    const endpoint = "/api/instagram/media?url=" + encodeURIComponent(url.href);
+    const response = await fetch(endpoint, { headers: { accept: "application/json" } });
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      const error = new Error(payload.error || "Instagram media lookup failed.");
+      error.code = payload.code || "";
+      throw error;
+    }
+
+    const media = payload.media;
+    const assets = Array.isArray(media?.assets) ? media.assets : [];
+    if (!assets.length) throw new Error("The connected account returned no downloadable media for this post.");
+
+    showResult(
+      "Your Instagram media was found",
+      "This post belongs to the Instagram account connected to SnapSave.",
+      media.media_type === "CAROUSEL_ALBUM"
+        ? "This carousel contains " + assets.length + " item(s). Open an individual media file to save it. Media links are supplied by Meta and may expire."
+        : "Open the media file below to save it. Media links are supplied by Meta and may expire.",
+      media.permalink,
+      "Open original Instagram post ↗"
+    );
+
+    mediaGallery.replaceChildren();
+    for (const [index, asset] of assets.entries()) {
+      if (!asset.media_url || !asset.media_url.startsWith("https://")) continue;
+      const card = document.createElement("article");
+      card.className = "media-gallery-item";
+
+      const label = document.createElement("p");
+      label.className = "media-gallery-label";
+      label.textContent = "Media " + (index + 1) + " · " + String(asset.media_type || "FILE").replaceAll("_", " ").toLowerCase();
+
+      let preview;
+      if (String(asset.media_type).includes("VIDEO")) {
+        preview = document.createElement("video");
+        preview.controls = true;
+        preview.playsInline = true;
+      } else {
+        preview = document.createElement("img");
+        preview.alt = "Instagram media item " + (index + 1);
+        preview.loading = "lazy";
+      }
+      preview.src = asset.media_url;
+      preview.className = "media-gallery-preview";
+
+      const link = document.createElement("a");
+      link.className = "media-gallery-download";
+      link.href = asset.media_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Open media file ↗";
+
+      card.append(label, preview, link);
+      mediaGallery.append(card);
+    }
+
+    if (!mediaGallery.children.length) {
+      resultNote.textContent = "Meta confirmed the post belongs to your connected account, but did not return a usable media URL. Check API permissions and media availability.";
+    } else {
+      mediaGallery.hidden = false;
+      message.textContent = "Your connected Instagram media is ready.";
+    }
+  } catch (error) {
+    const configured = error.code === "INSTAGRAM_NOT_CONFIGURED";
+    showResult(
+      configured ? "Instagram integration needs setup" : "Instagram media unavailable",
+      configured ? "Connect your own Instagram professional account to enable this feature." : "SnapSave could not retrieve this post through Meta's official API.",
+      configured
+        ? "Add IG_USER_ID and IG_ACCESS_TOKEN as Cloudflare environment settings. Store the token as an encrypted Secret. Follow the Instagram API setup guide in the SnapSave GitHub repository."
+        : error.message + " This integration only looks up media published by the account connected to SnapSave. It cannot retrieve arbitrary third-party posts.",
+      url.href,
+      "Open original Instagram post ↗"
+    );
+    message.textContent = configured ? "Instagram API setup is incomplete." : "Instagram media could not be retrieved.";
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Download <span>↓</span>';
+  }
+}
+
 button.addEventListener("click", async () => {
   const raw = input.value.trim();
   resultPanel.hidden = true;
@@ -187,14 +278,7 @@ button.addEventListener("click", async () => {
   message.textContent = platform ? platform.name + " link detected." : "Checking media link…";
 
   if (platform?.name === "Instagram") {
-    showResult(
-      "Instagram link detected",
-      "A post or Reel URL is not a direct media-file URL.",
-      "Instagram does not offer a general official API for downloading arbitrary third-party public posts. SnapSave will not scrape accounts, use session cookies, or bypass platform restrictions. For content you own, use Instagram's available export/download options or provide an authorized direct media-file URL.",
-      url.href,
-      "Open original Instagram post ↗"
-    );
-    message.textContent = "Instagram post link checked.";
+    await lookupOwnedInstagramPost(url);
     return;
   }
 
