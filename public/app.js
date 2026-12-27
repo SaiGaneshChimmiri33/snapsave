@@ -237,16 +237,22 @@ async function lookupOwnedInstagramPost(url) {
     }
   } catch (error) {
     const configured = error.code === "INSTAGRAM_NOT_CONFIGURED";
+    const notInConnectedAccount = error.code === "MEDIA_NOT_IN_CONNECTED_ACCOUNT";
+    const publicLinkMessage = "This is a valid public Instagram link, but Instagram does not provide SnapSave with a general-purpose official download endpoint for posts from arbitrary accounts. SnapSave will not bypass sign-in, private-account, or anti-bot restrictions. If you own the media or have permission, use a direct media-file URL from a source that allows access.";
     showResult(
-      configured ? "Instagram integration needs setup" : "Instagram media unavailable",
-      configured ? "Connect your own Instagram professional account to enable this feature." : "SnapSave could not retrieve this post through Meta's official API.",
+      configured ? "Public Instagram link recognized" : notInConnectedAccount ? "Public Instagram link recognized" : "Instagram media unavailable",
       configured
-        ? "Add IG_USER_ID and IG_ACCESS_TOKEN as Cloudflare environment settings. Store the token as an encrypted Secret. Follow the Instagram API setup guide in the SnapSave GitHub repository."
-        : error.message + " This integration only looks up media published by the account connected to SnapSave. It cannot retrieve arbitrary third-party posts.",
+        ? "SnapSave can open the post, but automatic retrieval is not available for arbitrary accounts."
+        : notInConnectedAccount
+          ? "This post is not among the media published by the Instagram account connected to SnapSave."
+          : "SnapSave could not retrieve this post through the official Instagram API.",
+      configured || notInConnectedAccount
+        ? publicLinkMessage + (configured ? " The optional connected-account feature can be enabled by adding IG_USER_ID and IG_ACCESS_TOKEN as Cloudflare Worker settings; store the token as an encrypted Secret." : "")
+        : error.message + " " + publicLinkMessage,
       url.href,
-      "Open original Instagram post ↗"
+      "Open public Instagram post ↗"
     );
-    message.textContent = configured ? "Instagram API setup is incomplete." : "Instagram media could not be retrieved.";
+    message.textContent = "Instagram link checked. Automatic download is not available for this account.";
   } finally {
     button.disabled = false;
     button.innerHTML = 'Download <span>↓</span>';
