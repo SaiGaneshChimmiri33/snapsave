@@ -39,6 +39,15 @@
         <input id="media-url" type="url" placeholder="Paste a public media link here…" autocomplete="url">
         <button id="check-link" type="button">Check link <span>→</span></button>
         <p class="form-message" id="form-message" role="status" aria-live="polite">No sign-in required. Never share your social media password.</p>
+        <div class="authorized-tools" id="authorized-tools" hidden>
+          <p class="authorized-title">Use Instagram content responsibly</p>
+          <p class="authorized-copy">SnapSave can't fetch arbitrary Instagram posts automatically. Open the original post, or select a file you own or have permission to use.</p>
+          <a class="open-original" id="open-original" href="#" target="_blank" rel="noopener noreferrer">Open original Instagram post ↗</a>
+          <label class="upload-label" for="owned-media">Choose your own photo or video</label>
+          <input class="file-input" id="owned-media" type="file" accept="image/*,video/*">
+          <p class="upload-status" id="upload-status" role="status" aria-live="polite">Files are processed in your browser and are not uploaded to SnapSave.</p>
+          <a class="save-owned" id="save-owned" hidden>Save selected file</a>
+        </div>
       </div>
       <div class="platforms"><span>DESIGNED FOR THE OPEN WEB</span><div class="platform-list"><b>Instagram</b><b>TikTok</b><b>Facebook</b><b>YouTube</b><b>Pinterest</b><b>More</b></div></div>
       <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
