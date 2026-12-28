@@ -28,7 +28,8 @@
       <div class="download-panel" id="downloader">
         <label class="sr-only" for="media-url">Paste a media link</label>
         <span class="link-icon" aria-hidden="true">↗</span>
-        <input id="media-url" type="url" placeholder="Paste Instagram, Facebook, YouTube or other media link…" autocomplete="url">
+        <input id="media-url" type="url" placeholder="Paste Instagram, Facebook, YouTube or other media link…" autocomplete="url" maxlength="2048" aria-describedby="form-message">
+        <button id="paste-link" class="paste-button" type="button" aria-label="Paste link from clipboard">Paste</button>
         <button id="check-link" type="button">Download <span>↓</span></button>
         <p class="form-message" id="form-message" role="status" aria-live="polite">No sign-in required. Never share your social media password.</p>
         <div class="result-panel" id="result-panel" hidden>
