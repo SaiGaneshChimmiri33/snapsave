@@ -511,7 +511,12 @@ button.addEventListener("click", async () => {
 
   const platform = detectPlatform(url);
   const isPreviewOnly = ["TikTok", "Facebook", "YouTube"].includes(platform?.name);
-  button.innerHTML = isPreviewOnly ? 'Preview Video <span>▶</span>' : 'Download <span>↓</span>';
+  const needsIntegration = ["Pinterest", "X"].includes(platform?.name);
+  button.innerHTML = isPreviewOnly
+    ? 'Preview Video <span>▶</span>'
+    : needsIntegration
+      ? 'Check Link <span>↗</span>'
+      : 'Download <span>↓</span>';
   message.textContent = platform ? platform.name + " link detected." : "Checking media link…";
 
   if (platform?.name === "Instagram") {
