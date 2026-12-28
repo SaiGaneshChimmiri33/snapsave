@@ -75,3 +75,8 @@
 .media-gallery-label{font-size:12px;font-weight:700;text-transform:capitalize;margin:0 0 9px;color:var(--ink)}
 .media-gallery-preview{display:block;width:100%;max-height:300px;object-fit:contain;background:#f5f4f8;border-radius:9px}
 .media-gallery-download{display:inline-block;margin-top:11px;color:var(--purple);font-size:12px;font-weight:700}
+
+/* Clipboard paste action */
+.download-panel #paste-link{background:#f0edff;color:#6046df;border:1px solid #ded7ff;min-width:auto;padding:13px 16px}
+.download-panel #paste-link:hover{background:#e7e1ff}
+@media(max-width:700px){.download-panel #paste-link{grid-column:1/-1;width:100%;min-height:44px}}
