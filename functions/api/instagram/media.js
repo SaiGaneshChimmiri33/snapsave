@@ -63,7 +63,8 @@ export async function onRequestGet({ request, env }) {
 
   try {
     const upstream = await fetch(apiUrl.toString(), {
-      headers: { accept: "application/json" }
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(10000)
     });
     const payload = await upstream.json();
 
