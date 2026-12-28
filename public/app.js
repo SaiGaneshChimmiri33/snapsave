@@ -175,8 +175,16 @@ async function downloadDirectMedia(url) {
   button.textContent = "Checking…";
   message.textContent = "Checking whether the media file can be accessed…";
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 60000);
+
   try {
-    const response = await fetch(url.href, { mode: "cors", credentials: "omit", redirect: "follow" });
+    const response = await fetch(url.href, {
+      mode: "cors",
+      credentials: "omit",
+      redirect: "follow",
+      signal: controller.signal
+    });
     if (!response.ok) throw new Error("The media host returned HTTP " + response.status + ".");
     const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
     const isVideo = type.startsWith("video/");
@@ -247,15 +255,20 @@ async function downloadDirectMedia(url) {
     message.textContent = "Media file is ready.";
     addHistory(url.href, (isVideo ? "Video" : "Image") + " ready");
   } catch (error) {
+    const timedOut = error.name === "AbortError";
+    const detail = timedOut
+      ? "The request took longer than 60 seconds and was stopped. Try a smaller file or a faster source."
+      : error.message;
     showResult(
       "Direct download unavailable",
       "The media host did not allow SnapSave to retrieve this file.",
-      error.message + " This can happen when the host blocks browser requests (CORS), requires a sign-in, or does not expose a direct media file. Try a direct file URL from a source you control or have permission to use.",
+      detail + " This can happen when the host blocks browser requests (CORS), requires a sign-in, or does not expose a direct media file. Try a direct file URL from a source you control or have permission to use.",
       url.href,
       "Open source ↗"
     );
-    message.textContent = "Could not retrieve this media file.";
+    message.textContent = timedOut ? "The request timed out. Please try again." : "Could not retrieve this media file.";
   } finally {
+    clearTimeout(timeoutId);
     button.disabled = false;
     resetMainButtonLabel();
   }
