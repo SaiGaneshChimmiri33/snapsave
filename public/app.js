@@ -27,7 +27,13 @@ resultPanel.insertAdjacentElement("afterend", historySection);
 function readHistory() {
   try {
     const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-    return Array.isArray(value) ? value.filter(item => item && typeof item.url === "string" && typeof item.label === "string") : [];
+    return Array.isArray(value) ? value.filter(item => {
+      if (!item || typeof item.url !== "string" || item.url.length > 2048 || typeof item.label !== "string") return false;
+      try {
+        const url = new URL(item.url);
+        return url.protocol === "https:" && !url.username && !url.password && item.label.length <= 60 && Number.isFinite(Date.parse(item.time));
+      } catch { return false; }
+    }) : [];
   } catch { return []; }
 }
 
@@ -495,6 +501,10 @@ button.addEventListener("click", async () => {
   if (!raw) {
     message.textContent = "Paste a media link to get started.";
     input.focus();
+    return;
+  }
+  if (raw.length > 2048) {
+    message.textContent = "This link is too long. Please use a URL under 2,048 characters.";
     return;
   }
 
