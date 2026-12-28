@@ -101,7 +101,12 @@ function resetMainButtonLabel() {
     platformName = detectPlatform(new URL(input.value.trim()))?.name || "";
   } catch {}
   const isPreviewOnly = ["TikTok", "Facebook", "YouTube"].includes(platformName);
-  button.innerHTML = isPreviewOnly ? 'Preview Video <span>▶</span>' : 'Download <span>↓</span>';
+  const needsIntegration = ["Pinterest", "X"].includes(platformName);
+  button.innerHTML = isPreviewOnly
+    ? 'Preview Video <span>▶</span>'
+    : needsIntegration
+      ? 'Check Link <span>↗</span>'
+      : 'Download <span>↓</span>';
 }
 
 function clearPreview() {
@@ -484,6 +489,7 @@ function previewYouTubeVideo(url) {
 
 button.addEventListener("click", async () => {
   const raw = input.value.trim();
+  clearPreview();
   resultPanel.hidden = true;
 
   if (!raw) {
@@ -549,8 +555,9 @@ if (pasteButton) {
       const pasted = (await navigator.clipboard.readText()).trim();
       if (!pasted) throw new Error("Your clipboard is empty. Copy a link first.");
       input.value = pasted;
+      resetMainButtonLabel();
       input.focus();
-      message.textContent = "Link pasted. Tap Download to check it.";
+      message.textContent = "Link pasted. Tap the button to check it.";
     } catch (error) {
       message.textContent = error.message || "Could not read the clipboard. Press and hold the field to paste manually.";
       input.focus();
@@ -559,6 +566,7 @@ if (pasteButton) {
 }
 
 input.addEventListener("input", () => {
+  resetMainButtonLabel();
   if (input.value.length > 2048) message.textContent = "This link is too long. Please check the URL.";
 });
 
