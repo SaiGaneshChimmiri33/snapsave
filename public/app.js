@@ -15,6 +15,68 @@ const mediaGallery = document.querySelector("#media-gallery");
 const MAX_FILE_BYTES = 120 * 1024 * 1024;
 let activeObjectUrl = null;
 
+const HISTORY_KEY = "snapsave_recent_activity_v1";
+const HISTORY_LIMIT = 10;
+const historySection = document.createElement("section");
+historySection.className = "snapsave-history";
+historySection.setAttribute("aria-label", "Recent activity");
+historySection.style.cssText = "max-width:690px;margin:18px auto 0;padding:16px 18px;border:1px solid #e9e8f0;border-radius:14px;background:#fff;text-align:left";
+historySection.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><strong style="font:700 14px Manrope,sans-serif">Recent activity</strong><button type="button" id="clear-history" style="border:0;background:#f0edff;color:#6046df;padding:8px 11px;border-radius:9px;font:600 11px DM Sans,sans-serif;cursor:pointer">Clear history</button></div><p id="history-empty" style="font:12px/1.6 DM Sans,sans-serif;color:#777789;margin:10px 0 0">Your recent links will appear here on this device.</p><ul id="history-list" style="list-style:none;padding:0;margin:8px 0 0"></ul><p style="font:11px/1.5 DM Sans,sans-serif;color:#9291a1;margin:10px 0 0">Stored only in this browser. SnapSave does not upload this history.</p>';
+resultPanel.insertAdjacentElement("afterend", historySection);
+
+function readHistory() {
+  try {
+    const value = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(value) ? value.filter(item => item && typeof item.url === "string" && typeof item.label === "string") : [];
+  } catch { return []; }
+}
+
+function renderHistory() {
+  const list = historySection.querySelector("#history-list");
+  const empty = historySection.querySelector("#history-empty");
+  const items = readHistory();
+  list.replaceChildren();
+  empty.hidden = items.length > 0;
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #f0eff5";
+    const info = document.createElement("div");
+    info.style.cssText = "min-width:0";
+    const label = document.createElement("strong");
+    label.textContent = item.label;
+    label.style.cssText = "display:block;font:600 12px DM Sans,sans-serif;color:#171725";
+    const time = document.createElement("span");
+    time.textContent = new Date(item.time).toLocaleString();
+    time.style.cssText = "display:block;margin-top:3px;font:11px DM Sans,sans-serif;color:#9291a1";
+    info.append(label, time);
+    const link = document.createElement("a");
+    link.href = item.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Open ↗";
+    link.style.cssText = "flex:0 0 auto;color:#7057ed;font:600 11px DM Sans,sans-serif";
+    li.append(info, link);
+    list.append(li);
+  }
+}
+
+function addHistory(url, label) {
+  try {
+    const items = readHistory().filter(item => item.url !== url);
+    items.unshift({ url, label, time: Date.now() });
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, HISTORY_LIMIT)));
+    renderHistory();
+  } catch {
+    message.textContent = "This browser could not save recent activity. You can still use SnapSave normally.";
+  }
+}
+
+historySection.querySelector("#clear-history").addEventListener("click", () => {
+  try { localStorage.removeItem(HISTORY_KEY); } catch {}
+  renderHistory();
+});
+renderHistory();
+
 const platforms = [
   { name: "Instagram", domains: ["instagram.com"] },
   { name: "Facebook", domains: ["facebook.com", "fb.watch"] },
@@ -183,6 +245,7 @@ async function downloadDirectMedia(url) {
     downloadButton.textContent = "Download File ↓";
     downloadButton.hidden = false;
     message.textContent = "Media file is ready.";
+    addHistory(url.href, (isVideo ? "Video" : "Image") + " ready");
   } catch (error) {
     showResult(
       "Direct download unavailable",
@@ -267,6 +330,7 @@ async function lookupOwnedInstagramPost(url) {
     } else {
       mediaGallery.hidden = false;
       message.textContent = "Your connected Instagram media is ready.";
+      addHistory(media.permalink || url.href, "Instagram media ready");
     }
   } catch (error) {
     const configured = error.code === "INSTAGRAM_NOT_CONFIGURED";
@@ -326,6 +390,7 @@ async function previewTikTokVideo(url) {
     mediaGallery.hidden = false;
     resultPanel.hidden = false;
     message.textContent = "TikTok preview is ready. Video download is not provided by this embed service.";
+    addHistory(payload.source_url || url.href, "TikTok preview");
   } catch (error) {
     showResult(
       "TikTok preview unavailable",
@@ -366,6 +431,7 @@ function previewFacebookVideo(url) {
   mediaGallery.hidden = false;
   resultPanel.hidden = false;
   message.textContent = "Facebook player loaded. Downloading a video file is not provided by this embed.";
+  addHistory(url.href, "Facebook preview");
 }
 
 function previewYouTubeVideo(url) {
@@ -400,6 +466,7 @@ function previewYouTubeVideo(url) {
   mediaGallery.hidden = false;
   resultPanel.hidden = false;
   message.textContent = "YouTube preview is ready. Video download is not provided by the embedded player.";
+  addHistory("https://www.youtube.com/watch?v=" + videoId, "YouTube preview");
 }
 
 button.addEventListener("click", async () => {
