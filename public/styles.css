@@ -80,3 +80,25 @@
 .download-panel #paste-link{background:#f0edff;color:#6046df;border:1px solid #ded7ff;min-width:auto;padding:13px 16px}
 .download-panel #paste-link:hover{background:#e7e1ff}
 @media(max-width:700px){.download-panel #paste-link{grid-column:1/-1;width:100%;min-height:44px}}
+
+
+/* Accessibility and small-screen finishing touches */
+:where(a,button,input,summary,video):focus-visible{
+  outline:3px solid #7057ed;
+  outline-offset:3px;
+}
+button:disabled{opacity:.65;cursor:wait}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
+@media(max-width:700px){
+  .snapsave-history{width:calc(100% - 34px);margin-left:auto!important;margin-right:auto!important;padding:14px!important}
+  .snapsave-history li{align-items:flex-start!important}
+  .snapsave-history li a{min-height:40px;display:inline-flex;align-items:center;padding:0 5px}
+  .result-action,.media-gallery-download,.direct-open{min-height:42px;display:inline-flex;align-items:center}
+}
