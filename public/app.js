@@ -359,6 +359,40 @@ function previewFacebookVideo(url) {
   message.textContent = "Facebook player loaded. Downloading a video file is not provided by this embed.";
 }
 
+function previewYouTubeVideo(url) {
+  const host = url.hostname.toLowerCase();
+  let videoId = "";
+  if (host === "youtu.be") videoId = url.pathname.split("/").filter(Boolean)[0] || "";
+  else if (host === "youtube.com" || host.endsWith(".youtube.com")) {
+    if (url.pathname === "/watch") videoId = url.searchParams.get("v") || "";
+    else { const parts = url.pathname.split("/").filter(Boolean); if (["shorts", "embed", "live"].includes(parts[0])) videoId = parts[1] || ""; }
+  }
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    showResult("YouTube link recognized", "SnapSave could not identify a standard YouTube video ID.", "Use a youtube.com/watch, youtu.be, /shorts/, or /live/ link. The official player previews eligible videos but does not provide a downloadable file.", url.href, "Open original YouTube video ↗");
+    message.textContent = "Please check the YouTube link.";
+    return;
+  }
+  clearPreview();
+  resultTitle.textContent = "YouTube video recognized";
+  resultDescription.textContent = "Watch this video using YouTube's official embedded player.";
+  resultNote.textContent = "This is an official preview only, not a video-file download. Some videos may block embedding, require sign-in, be age-restricted, or be unavailable in your region. Use YouTube's own download feature where available, or a media file you own and are authorized to download.";
+  resultAction.hidden = false;
+  resultAction.href = "https://www.youtube.com/watch?v=" + videoId;
+  resultAction.textContent = "Open original YouTube video ↗";
+  const frame = document.createElement("iframe");
+  frame.src = "https://www.youtube-nocookie.com/embed/" + videoId;
+  frame.title = "YouTube video player";
+  frame.loading = "lazy";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+  frame.allowFullscreen = true;
+  frame.style.cssText = "display:block;width:100%;max-width:720px;aspect-ratio:16/9;margin:16px auto;border:0;border-radius:12px;background:#111";
+  mediaGallery.replaceChildren(frame);
+  mediaGallery.hidden = false;
+  resultPanel.hidden = false;
+  message.textContent = "YouTube preview is ready. Video download is not provided by the embedded player.";
+}
+
 button.addEventListener("click", async () => {
   const raw = input.value.trim();
   resultPanel.hidden = true;
@@ -395,6 +429,11 @@ button.addEventListener("click", async () => {
 
   if (platform?.name === "Facebook") {
     previewFacebookVideo(url);
+    return;
+  }
+
+  if (platform?.name === "YouTube") {
+    previewYouTubeVideo(url);
     return;
   }
 
