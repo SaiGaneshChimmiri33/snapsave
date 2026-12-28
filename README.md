@@ -20,7 +20,7 @@ SnapSave is a modern, responsive web application designed to help users access a
 
 - Instagram (connected-account media lookup)
 - TikTok (official embedded-player preview; no file extraction)
-- Facebook (planned)
+- Facebook (official embedded-player preview; no file extraction)
 - YouTube (planned)
 - X (Twitter)
 - Pinterest
@@ -85,3 +85,8 @@ Setup: see [Instagram API setup](docs/INSTAGRAM_API_SETUP.md). Store `IG_ACCESS_
 ## TikTok preview support
 
 SnapSave uses TikTok's official oEmbed endpoint to validate supported full video URLs and display TikTok's own embedded player. This is a preview/watch integration, not a video-download API. Short share URLs are not supported by this first version. The preview endpoint is implemented as a Cloudflare Pages Function at `/api/tiktok/preview`; no TikTok app credentials are required. See [TikTok developer embed documentation](https://developers.tiktok.com/docs/en/embed-player/).
+
+
+## Facebook video preview support
+
+SnapSave can display Facebook videos through Facebook's official embedded video player when the post is public and the owner allows embedding. The player is a watch/preview integration, not a video-download API. Some links (including private, restricted, removed, or non-embeddable posts) will not load. No scraping or access-control bypass is used.

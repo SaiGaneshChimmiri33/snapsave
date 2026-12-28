@@ -332,6 +332,33 @@ async function previewTikTokVideo(url) {
   }
 }
 
+function previewFacebookVideo(url) {
+  clearPreview();
+  resultTitle.textContent = "Facebook video recognized";
+  resultDescription.textContent = "SnapSave is opening Facebook's official embedded video player.";
+  resultNote.textContent = "If the video owner allows embedding and the post is publicly accessible, you can watch it here. This official player does not provide a downloadable video file. Use Facebook's own download controls where available, or a direct media file you own or are authorized to download.";
+  resultAction.hidden = false;
+  resultAction.href = url.href;
+  resultAction.textContent = "Open original Facebook video ↗";
+
+  const frame = document.createElement("iframe");
+  const embedUrl = new URL("https://www.facebook.com/plugins/video.php");
+  embedUrl.searchParams.set("href", url.href);
+  embedUrl.searchParams.set("show_text", "false");
+  embedUrl.searchParams.set("width", "500");
+  frame.src = embedUrl.href;
+  frame.title = "Facebook video player";
+  frame.loading = "lazy";
+  frame.referrerPolicy = "strict-origin-when-cross-origin";
+  frame.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+  frame.allowFullscreen = true;
+  frame.style.cssText = "display:block;width:100%;max-width:500px;height:320px;margin:16px auto;border:0;border-radius:12px;background:#111";
+  mediaGallery.replaceChildren(frame);
+  mediaGallery.hidden = false;
+  resultPanel.hidden = false;
+  message.textContent = "Facebook player loaded. Downloading a video file is not provided by this embed.";
+}
+
 button.addEventListener("click", async () => {
   const raw = input.value.trim();
   resultPanel.hidden = true;
@@ -363,6 +390,11 @@ button.addEventListener("click", async () => {
 
   if (platform?.name === "TikTok") {
     await previewTikTokVideo(url);
+    return;
+  }
+
+  if (platform?.name === "Facebook") {
+    previewFacebookVideo(url);
     return;
   }
 
