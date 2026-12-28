@@ -1,5 +1,6 @@
 const input = document.querySelector("#media-url");
 const button = document.querySelector("#check-link");
+const pasteButton = document.querySelector("#paste-link");
 const message = document.querySelector("#form-message");
 const resultPanel = document.querySelector("#result-panel");
 const resultTitle = document.querySelector("#result-title");
@@ -118,7 +119,30 @@ async function downloadDirectMedia(url) {
       throw new Error("This file is larger than the 120 MB browser limit.");
     }
 
-    const blob = await response.blob();
+    let blob;
+    if (response.body && response.body.getReader) {
+      const reader = response.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        received += value.byteLength;
+        if (received > MAX_FILE_BYTES) {
+          await reader.cancel();
+          throw new Error("This file is larger than the 120 MB browser limit.");
+        }
+        const percent = declaredSize ? Math.min(99, Math.round(received / declaredSize * 100)) : null;
+        button.textContent = percent === null ? "Receiving…" : "Receiving " + percent + "%";
+        message.textContent = percent === null
+          ? "Receiving media… " + Math.round(received / 1024 / 1024) + " MB"
+          : "Receiving media… " + percent + "%";
+      }
+      blob = new Blob(chunks, { type });
+    } else {
+      blob = await response.blob();
+    }
     if (!blob.size || blob.size > MAX_FILE_BYTES) {
       throw new Error(blob.size ? "This file is larger than the 120 MB browser limit." : "The media file is empty.");
     }
@@ -300,6 +324,26 @@ button.addEventListener("click", async () => {
   }
 
   await downloadDirectMedia(url);
+});
+
+if (pasteButton) {
+  pasteButton.addEventListener("click", async () => {
+    try {
+      if (!navigator.clipboard?.readText) throw new Error("Clipboard access is not available in this browser.");
+      const pasted = (await navigator.clipboard.readText()).trim();
+      if (!pasted) throw new Error("Your clipboard is empty. Copy a link first.");
+      input.value = pasted;
+      input.focus();
+      message.textContent = "Link pasted. Tap Download to check it.";
+    } catch (error) {
+      message.textContent = error.message || "Could not read the clipboard. Press and hold the field to paste manually.";
+      input.focus();
+    }
+  });
+}
+
+input.addEventListener("input", () => {
+  if (input.value.length > 2048) message.textContent = "This link is too long. Please check the URL.";
 });
 
 input.addEventListener("keydown", event => {
