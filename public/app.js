@@ -262,21 +262,21 @@ async function lookupOwnedInstagramPost(url) {
   } catch (error) {
     const configured = error.code === "INSTAGRAM_NOT_CONFIGURED";
     const notInConnectedAccount = error.code === "MEDIA_NOT_IN_CONNECTED_ACCOUNT";
-    const publicLinkMessage = "This is a valid public Instagram link, but Instagram does not provide SnapSave with a general-purpose official download endpoint for posts from arbitrary accounts. SnapSave will not bypass sign-in, private-account, or anti-bot restrictions. If you own the media or have permission, use a direct media-file URL from a source that allows access.";
+    const path = url.pathname.toLowerCase();
+    const contentType = path.includes("/reel/") ? "Instagram Reel" : path.includes("/tv/") ? "Instagram video" : path.includes("/p/") ? "Instagram post" : "Instagram link";
+    const publicLinkMessage = "Instagram's official API does not offer a general-purpose download endpoint for posts from arbitrary accounts. A public post URL is not the same as a direct video-file URL. SnapSave will not bypass sign-in, private-account, DRM or anti-bot restrictions. If you own this media or have permission, use a direct media-file URL from a source that permits access.";
     showResult(
-      configured ? "Public Instagram link recognized" : notInConnectedAccount ? "Public Instagram link recognized" : "Instagram media unavailable",
+      configured ? contentType + " recognized" : notInConnectedAccount ? contentType + " recognized" : "Instagram media unavailable",
       configured
-        ? "SnapSave can open the post, but automatic retrieval is not available for arbitrary accounts."
+        ? "The link is valid, but automatic retrieval is only available for media published by the Instagram account connected to SnapSave."
         : notInConnectedAccount
-          ? "This post is not among the media published by the Instagram account connected to SnapSave."
-          : "SnapSave could not retrieve this post through the official Instagram API.",
-      configured || notInConnectedAccount
-        ? publicLinkMessage + (configured ? " The optional connected-account feature can be enabled in your Cloudflare Pages project settings by adding IG_USER_ID as a variable and IG_ACCESS_TOKEN as an encrypted Secret." : "")
-        : error.message + " " + publicLinkMessage,
+          ? "This post was not found in the media published by the Instagram account connected to SnapSave."
+          : "SnapSave could not retrieve this media through Meta's official API.",
+      publicLinkMessage + (configured ? " To enable your own-account integration, configure IG_USER_ID and the encrypted IG_ACCESS_TOKEN in Cloudflare Pages. This still will not unlock downloads from arbitrary accounts." : ""),
       url.href,
-      "Open public Instagram post ↗"
+      "Open original Instagram post ↗"
     );
-    message.textContent = "Instagram link checked. Automatic download is not available for this account.";
+    message.textContent = contentType + " recognized. Automatic retrieval is not available for this account.";
   } finally {
     button.disabled = false;
     button.innerHTML = 'Download <span>↓</span>';
