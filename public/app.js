@@ -283,6 +283,55 @@ async function lookupOwnedInstagramPost(url) {
   }
 }
 
+async function previewTikTokVideo(url) {
+  button.disabled = true;
+  button.textContent = "Checking…";
+  message.textContent = "Requesting an official TikTok video preview…";
+  try {
+    const response = await fetch("/api/tiktok/preview?url=" + encodeURIComponent(url.href), {
+      headers: { accept: "application/json" }
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "TikTok preview is unavailable.");
+
+    clearPreview();
+    resultTitle.textContent = "TikTok video recognized";
+    resultDescription.textContent = payload.title
+      ? payload.title
+      : "TikTok provided an official embedded video player.";
+    resultNote.textContent = "Watch the video in TikTok's official player below. SnapSave does not extract a downloadable file from TikTok. If you are the creator, use TikTok's own download controls where available, or use a media file you own and are authorized to download.";
+    resultAction.hidden = false;
+    resultAction.href = payload.source_url;
+    resultAction.textContent = "Open original TikTok video ↗";
+
+    const frame = document.createElement("iframe");
+    frame.src = payload.player_url;
+    frame.title = "TikTok video player";
+    frame.loading = "lazy";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture; web-share";
+    frame.allowFullscreen = true;
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation");
+    frame.style.cssText = "display:block;width:100%;max-width:360px;height:640px;margin:16px auto;border:0;border-radius:12px;background:#111";
+    mediaGallery.replaceChildren(frame);
+    mediaGallery.hidden = false;
+    resultPanel.hidden = false;
+    message.textContent = "TikTok preview is ready. Video download is not provided by this embed service.";
+  } catch (error) {
+    showResult(
+      "TikTok preview unavailable",
+      "SnapSave could not load an official embed for this link.",
+      (error.message || "Please check the URL and try again.") + " Use a full TikTok video URL, not a shortened share link. SnapSave will not bypass TikTok access controls.",
+      url.href,
+      "Open original TikTok video ↗"
+    );
+    message.textContent = "TikTok preview could not be loaded.";
+  } finally {
+    button.disabled = false;
+    button.innerHTML = 'Download <span>↓</span>';
+  }
+}
+
 button.addEventListener("click", async () => {
   const raw = input.value.trim();
   resultPanel.hidden = true;
@@ -309,6 +358,11 @@ button.addEventListener("click", async () => {
 
   if (platform?.name === "Instagram") {
     await lookupOwnedInstagramPost(url);
+    return;
+  }
+
+  if (platform?.name === "TikTok") {
+    await previewTikTokVideo(url);
     return;
   }
 
