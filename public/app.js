@@ -33,6 +33,15 @@ function detectPlatform(url) {
   ) || null;
 }
 
+function resetMainButtonLabel() {
+  let platformName = "";
+  try {
+    platformName = detectPlatform(new URL(input.value.trim()))?.name || "";
+  } catch {}
+  const isPreviewOnly = ["TikTok", "Facebook", "YouTube"].includes(platformName);
+  button.innerHTML = isPreviewOnly ? 'Preview Video <span>▶</span>' : 'Download <span>↓</span>';
+}
+
 function clearPreview() {
   mediaGallery.replaceChildren();
   mediaGallery.hidden = true;
@@ -185,7 +194,7 @@ async function downloadDirectMedia(url) {
     message.textContent = "Could not retrieve this media file.";
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Download <span>↓</span>';
+    resetMainButtonLabel();
   }
 }
 
@@ -279,7 +288,7 @@ async function lookupOwnedInstagramPost(url) {
     message.textContent = contentType + " recognized. Automatic retrieval is not available for this account.";
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Download <span>↓</span>';
+    resetMainButtonLabel();
   }
 }
 
@@ -328,7 +337,7 @@ async function previewTikTokVideo(url) {
     message.textContent = "TikTok preview could not be loaded.";
   } finally {
     button.disabled = false;
-    button.innerHTML = 'Download <span>↓</span>';
+    resetMainButtonLabel();
   }
 }
 
@@ -415,6 +424,8 @@ button.addEventListener("click", async () => {
   }
 
   const platform = detectPlatform(url);
+  const isPreviewOnly = ["TikTok", "Facebook", "YouTube"].includes(platform?.name);
+  button.innerHTML = isPreviewOnly ? 'Preview Video <span>▶</span>' : 'Download <span>↓</span>';
   message.textContent = platform ? platform.name + " link detected." : "Checking media link…";
 
   if (platform?.name === "Instagram") {
